@@ -33,7 +33,7 @@ export function createHttpApp({ client, validator, logger, writeEnabled, writeAl
 
     let requestIdentity;
     try {
-      requestIdentity = await validator.validate(request.get('Cf-Access-Jwt-Assertion'));
+      requestIdentity = await validator.validate(request.get(validator.header ?? 'Cf-Access-Jwt-Assertion'));
     } catch (error) {
       const code = error instanceof AccessDeniedError ? error.code : 'access_validation_failed';
       logger.event('access_denied', { code });

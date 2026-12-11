@@ -83,8 +83,14 @@ function originSet(value) {
 }
 
 export function loadConfig(env = process.env) {
-  const accessIssuer = required('CF_ACCESS_ISSUER', env.CF_ACCESS_ISSUER).replace(/\/$/, '');
-  const allowedEmails = emailSet(required('CF_ACCESS_ALLOWED_EMAILS', env.CF_ACCESS_ALLOWED_EMAILS));
+  const bearerMode = Boolean(String(env.MCP_BEARER_TOKEN || env.MCP_BEARER_TOKEN_FILE || '').trim());
+  const bearerToken = bearerMode ? secret('MCP_BEARER_TOKEN', env) : undefined;
+  if (bearerToken !== undefined && bearerToken.length < 32) {
+    throw new Error('MCP_BEARER_TOKEN must be at least 32 characters');
+  }
+  const bearerEmail = bearerMode ? required('MCP_BEARER_EMAIL', env.MCP_BEARER_EMAIL).toLowerCase() : undefined;
+  const accessIssuer = bearerMode ? undefined : required('CF_ACCESS_ISSUER', env.CF_ACCESS_ISSUER).replace(/\/$/, '');
+  const allowedEmails = bearerMode ? new Set([bearerEmail]) : emailSet(required('CF_ACCESS_ALLOWED_EMAILS', env.CF_ACCESS_ALLOWED_EMAILS));
   const writeEnabled = booleanValue('MCP_WRITE_ENABLED', env.MCP_WRITE_ENABLED, false);
   const writeAllowedEmails = emailSet(env.MCP_WRITE_ALLOWED_EMAILS);
 
@@ -113,7 +119,9 @@ export function loadConfig(env = process.env) {
     vikunjaMaxPages: strictInteger('VIKUNJA_MAX_PAGES', env.VIKUNJA_MAX_PAGES, { fallback: 20, min: 1, max: 100 }),
     vikunjaMaxResults: maxResults,
     accessIssuer,
-    accessAudience: required('CF_ACCESS_AUDIENCE', env.CF_ACCESS_AUDIENCE),
+    accessAudience: bearerMode ? undefined : required('CF_ACCESS_AUDIENCE', env.CF_ACCESS_AUDIENCE),
+    bearerToken,
+    bearerEmail,
     accessJwksTimeoutMs: strictInteger('CF_ACCESS_JWKS_TIMEOUT_MS', env.CF_ACCESS_JWKS_TIMEOUT_MS, { fallback: 5000, min: 100, max: 120000 }),
     allowedEmails,
     allowedOrigins: originSet(env.MCP_ALLOWED_ORIGINS),

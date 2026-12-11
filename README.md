@@ -100,6 +100,8 @@ Cloudflare's current guidance: [Managed OAuth](https://developers.cloudflare.com
 | CF_ACCESS_ISSUER | Cloudflare Access team domain |
 | CF_ACCESS_AUDIENCE | Access application Audience tag |
 | CF_ACCESS_ALLOWED_EMAILS | Comma-separated origin allowlist |
+| MCP_BEARER_TOKEN / MCP_BEARER_TOKEN_FILE | Optional, at least 32 characters. When set, requests are authenticated with `Authorization: Bearer <token>` instead of Cloudflare Access (the `CF_ACCESS_*` variables are then not needed). Meant for a trusted MCP gateway such as MetaMCP on a private network |
+| MCP_BEARER_EMAIL | Required with MCP_BEARER_TOKEN: the identity those requests act as, checked against MCP_WRITE_ALLOWED_EMAILS |
 | MCP_ALLOWED_ORIGINS | Optional comma-separated exact HTTP(S) browser Origins; headerless clients are allowed |
 | VIKUNJA_REQUEST_TIMEOUT_MS | Per-call timeout for Vikunja REST requests; default 10000 |
 | CF_ACCESS_JWKS_TIMEOUT_MS | Timeout for Cloudflare JWKS refreshes; default 5000 |

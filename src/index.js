@@ -1,5 +1,6 @@
 import { CloudflareAccessJwtValidator } from './access-jwt.js';
 import { loadConfig } from './config.js';
+import { StaticTokenValidator } from './static-token.js';
 import { createHttpApp } from './http-server.js';
 import { createLogger } from './logger.js';
 import { VikunjaClient } from './vikunja-client.js';
@@ -15,12 +16,14 @@ const client = new VikunjaClient({
   maxPages: config.vikunjaMaxPages,
   maxResults: config.vikunjaMaxResults,
 });
-const validator = new CloudflareAccessJwtValidator({
-  issuer: config.accessIssuer,
-  audience: config.accessAudience,
-  allowedEmails: config.allowedEmails,
-  jwksTimeoutMs: config.accessJwksTimeoutMs,
-});
+const validator = config.bearerToken
+  ? new StaticTokenValidator({ token: config.bearerToken, email: config.bearerEmail })
+  : new CloudflareAccessJwtValidator({
+    issuer: config.accessIssuer,
+    audience: config.accessAudience,
+    allowedEmails: config.allowedEmails,
+    jwksTimeoutMs: config.accessJwksTimeoutMs,
+  });
 const app = createHttpApp({
   client,
   validator,
@@ -33,5 +36,5 @@ const app = createHttpApp({
 });
 
 app.listen(config.port, '0.0.0.0', () => {
-  logger.event('started', { port: config.port, write_enabled: config.writeEnabled });
+  logger.event('started', { port: config.port, write_enabled: config.writeEnabled, auth: config.bearerToken ? 'bearer' : 'cloudflare_access' });
 });
