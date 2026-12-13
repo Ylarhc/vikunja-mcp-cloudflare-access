@@ -17,13 +17,21 @@ function listResult(value) {
   return Array.isArray(value) ? { items: value, truncated: false } : value;
 }
 
+// Vikunja reports unset dates as year 0001 instead of null.
+const dateOrNull = (value) => (!value || value.startsWith('0001-') ? null : value);
+
 function taskSummary(task, labels = []) {
   return {
     id: task.id,
     title: task.title,
     done: Boolean(task.done),
     priority: task.priority,
-    due_date: task.due_date || null,
+    due_date: dateOrNull(task.due_date),
+    start_date: dateOrNull(task.start_date),
+    end_date: dateOrNull(task.end_date),
+    done_at: dateOrNull(task.done_at),
+    created: dateOrNull(task.created),
+    updated: dateOrNull(task.updated),
     labels: labels.map((label) => ({ id: label.id, title: label.title })).sort((a, b) => a.title.localeCompare(b.title)),
   };
 }

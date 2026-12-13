@@ -46,6 +46,16 @@ test('list_tasks resolves a project and returns open tasks without descriptions'
   assert.equal('description' in result.tasks[0], false);
 });
 
+test('get_task returns task dates and maps Vikunja zero dates to null', async () => {
+  const client = fakeClient();
+  client.getTask = async () => ({ id: 10, title: 't', done: false, due_date: '0001-01-01T00:00:00Z', start_date: '2026-01-02T09:00:00Z', created: '2026-01-01T00:00:00Z' });
+  const { task } = await handlers({ client }).getTask({ task_id: 10 });
+  assert.equal(task.due_date, null);
+  assert.equal(task.start_date, '2026-01-02T09:00:00Z');
+  assert.equal(task.created, '2026-01-01T00:00:00Z');
+  assert.equal(task.done_at, null);
+});
+
 test('write tools remain disabled unless explicitly enabled', async () => {
   await assert.rejects(
     handlers().createTask({ project_id: 7, title: 'must not be created' }),
